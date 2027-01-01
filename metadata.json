@@ -1,0 +1,6 @@
+{
+  "name": "DEMEURE — Interior Architecture | An empty room is only a promise",
+  "description": "Scroll, and watch a bare shell become a home. Demeure is an interior-architecture studio template — a single-take, scroll-scrubbed walkthrough from empty room to fully composed interior, with clip-path work, a pinned material palette and count-up studio stats.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

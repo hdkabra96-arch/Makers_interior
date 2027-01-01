@@ -1,0 +1,1256 @@
+# DEMEURE: full code
+
+Scroll composes an empty shell into a fully furnished home.
+
+Below is the complete source of the opening section of the demo at https://smartduke.studio/templates/demeure. Create these files **exactly as written**. Do not restyle, rename, simplify or "improve" anything: every number in them is tuned. The rest of the page comes with the download.
+
+## 1. Set up the project
+
+Create a Next.js app (App Router, TypeScript, Tailwind CSS v4, `src/` folder):
+
+```bash
+npx create-next-app@latest demeure --ts --app --src-dir --tailwind --eslint --import-alias "@/*" --use-npm
+cd demeure
+npm install gsap@3.15.0 lenis@1.3.25
+```
+
+It needs Next.js 16 and React 19 (what create-next-app installs today), plus gsap, lenis.
+
+Then replace or create the 11 files in section 3. Delete anything else create-next-app put in `src/app/` (for example `page.module.css`) except `favicon.ico`.
+
+Run `npm run dev` and open http://localhost:3000.
+
+## 2. Pictures, films and fonts
+
+Every picture and film is already hosted at https://smartduke.studio/demo/demeure/ and those exact URLs are written into the files below: do not download, rename or re-host them. Fonts load through `next/font` in `layout.tsx`.
+
+## 3. The files
+
+### `next.config.ts`
+
+````ts
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {};
+
+export default nextConfig;
+````
+
+### `src/app/globals.css`
+
+````css
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter);
+  --font-demeure: var(--font-fraunces);
+  --font-demeure-sans: var(--font-inter);
+
+  /* warm architectural palette */
+  --color-plaster: #f1ece3;      /* limewash paper — the page */
+  --color-plaster-deep: #e7e0d3; /* recessed panels */
+  --color-ink: #1a1611;          /* warm charcoal — text */
+  --color-espresso: #14110d;     /* dark surround for the film */
+  --color-espresso-soft: #201a13;
+  --color-stone: #8a8175;        /* muted captions */
+  --color-clay: #b06a3f;         /* terracotta accent */
+  --color-clay-soft: #c98a5f;
+  --color-brass: #a6813f;
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+}
+
+:root {
+  --background: #f1ece3;
+  --foreground: #1a1611;
+  --card: #e7e0d3;
+  --card-foreground: #1a1611;
+  --primary: #b06a3f;
+  --primary-foreground: #f1ece3;
+  --muted: #e7e0d3;
+  --muted-foreground: #8a8175;
+  --accent: #e7e0d3;
+  --accent-foreground: #1a1611;
+  --destructive: #b4462f;
+  --border: rgba(26, 22, 17, 0.12);
+  --input: rgba(26, 22, 17, 0.16);
+  --ring: #b06a3f;
+  --radius: 0.25rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-plaster text-ink;
+  }
+  html {
+    @apply font-sans;
+    /* Lenis owns smooth + anchor scrolling */
+  }
+  ::selection {
+    background: #b06a3f;
+    color: #f1ece3;
+  }
+}
+
+/* hairline rules */
+.rule-ink {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(26, 22, 17, 0.22), transparent);
+}
+.rule-plaster {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(241, 236, 227, 0.28), transparent);
+}
+
+/* placeholder swatch fallback */
+.frame-ph {
+  background: linear-gradient(150deg, #2a2219, #14110d);
+}
+
+.split-parent {
+  overflow: hidden;
+}
+
+@keyframes cue {
+  0% { transform: translateY(-120%); }
+  60% { transform: translateY(320%); }
+  100% { transform: translateY(320%); }
+}
+````
+
+### `src/app/layout.tsx`
+
+````tsx
+import type { Metadata } from "next";
+import { Fraunces, Inter } from "next/font/google";
+import "./globals.css";
+import { BRAND } from "@/config";
+
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
+  style: ["normal", "italic"],
+});
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  weight: ["300", "400", "500"],
+});
+
+export const metadata: Metadata = {
+  title: `${BRAND.mark} — ${BRAND.discipline} | An empty room is only a promise`,
+  description:
+    "Scroll, and watch a bare shell become a home. Demeure is an interior-architecture studio template — a single-take, scroll-scrubbed walkthrough from empty room to fully composed interior, with clip-path work, a pinned material palette and count-up studio stats.",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html
+      lang="en"
+      className={`${fraunces.variable} ${inter.variable} h-full antialiased`}
+    >
+      <body className="min-h-full bg-plaster text-ink font-demeure-sans">
+        {children}
+      </body>
+    </html>
+  );
+}
+````
+
+### `src/app/page.tsx`
+
+````tsx
+import { MotionProvider } from "@/components/demeure/motion";
+import { Preloader } from "@/components/demeure/preloader";
+import { Hero } from "@/components/demeure/hero";
+import { Nav } from "@/components/demeure/sections";
+
+export default function DemeurePage() {
+  return (
+    <MotionProvider>
+      <Preloader />
+      <Nav />
+      <main className="relative overflow-x-clip">
+        <Hero />
+      </main>
+    </MotionProvider>
+  );
+}
+````
+
+### `src/lib/unlock-video.ts`
+
+````ts
+/**
+ * Make a <video> seekable on mobile.
+ *
+ * iOS Safari will not decode or repaint a <video> that has never been
+ * played: setting `currentTime` silently does nothing and the element
+ * stays frozen on its poster. Every scroll-scrubbed video needs the
+ * decoder unlocked first, with a play() immediately followed by pause().
+ *
+ * A muted, playsInline video is normally allowed to autoplay, so the
+ * first attempt usually succeeds invisibly. When the browser refuses
+ * (Low Power Mode, stricter settings) the promise rejects and we retry
+ * on the first real user gesture, which is always permitted.
+ *
+ * Returns a cleanup function — call it from the effect's teardown.
+ */
+export function unlockVideo(video: HTMLVideoElement): () => void {
+  const gestures = ["touchstart", "pointerdown", "click"] as const;
+  let unlocked = false;
+
+  const unlock = () => {
+    if (unlocked) return;
+    unlocked = true;
+    const p = video.play();
+    if (p && typeof p.then === "function") {
+      p.then(() => video.pause()).catch(() => {
+        // refused — wait for a genuine gesture instead
+        unlocked = false;
+      });
+    } else {
+      video.pause();
+    }
+  };
+
+  const onGesture = () => {
+    unlock();
+    gestures.forEach((g) => window.removeEventListener(g, onGesture));
+  };
+
+  unlock();
+  gestures.forEach((g) => window.addEventListener(g, onGesture, { passive: true }));
+
+  return () => gestures.forEach((g) => window.removeEventListener(g, onGesture));
+}
+````
+
+### `src/components/demeure/frame.tsx`
+
+````tsx
+"use client";
+
+import type { ComponentProps } from "react";
+
+/**
+ * A media frame. Drop a real photograph via `src` and it renders the
+ * image; leave it empty and it renders a labelled placeholder so the
+ * layout and animations read before your photography arrives. Swapping
+ * = fill the path in config.ts. Extra props (data-* etc.) forward to the
+ * root so GSAP can target it.
+ */
+type FrameProps = {
+  src?: string;
+  label?: string;
+  tone?: string;
+  imgClassName?: string;
+} & ComponentProps<"div">;
+
+export function Frame({
+  src,
+  label,
+  tone,
+  className = "",
+  imgClassName = "",
+  ...rest
+}: FrameProps) {
+  return (
+    <div className={`relative overflow-hidden ${className}`} {...rest}>
+      {src ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={src} alt={label ?? ""} className={`h-full w-full object-cover ${imgClassName}`} />
+      ) : (
+        <div
+          className="frame-ph flex h-full w-full items-end p-5"
+          style={tone ? { background: `linear-gradient(150deg, ${tone}, color-mix(in srgb, ${tone} 55%, #14110d))` } : undefined}
+        >
+          {label && (
+            <span className="text-[10px] uppercase tracking-[0.35em] text-plaster/70 mix-blend-difference">
+              {label}
+            </span>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+````
+
+### `src/components/demeure/hero.tsx`
+
+````tsx
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
+import { HERO } from "@/config";
+import { unlockVideo } from "@/lib/unlock-video";
+
+gsap.registerPlugin(ScrollTrigger, SplitText);
+
+/**
+ * The composition. A tall pinned scene scrubs the film frame-perfectly —
+ * an empty shell gains light, then structure, then furniture, then the
+ * warm life of an evening. An all-intra encode + a lerp ticker (gated on
+ * readyState) keeps the seek silky. Serif beats mask through at fixed
+ * points of the build, and a HUD label steps across the four movements
+ * of the room: STRUCTURE → SURFACES → FURNITURE → LIFE.
+ */
+export function Hero() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const stageRef = useRef<HTMLSpanElement>(null);
+  const barRef = useRef<HTMLSpanElement>(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const section = sectionRef.current!;
+    const video = videoRef.current!;
+
+    let duration = 0;
+    let target = 0;
+    let current = 0;
+    // the film never auto-plays — it rests on its first frame (the empty
+    // shell) and only advances as you scroll, seeking frame by frame.
+
+    const onMeta = () => {
+      duration = video.duration || 0;
+    };
+    const onCanPlay = () => {
+      setReady(true);
+    };
+    video.addEventListener("loadedmetadata", onMeta);
+    video.addEventListener("canplay", onCanPlay);
+    if (video.readyState >= 1) onMeta();
+    if (video.readyState >= 3) setReady(true);
+
+    let stageIdx = -1;
+
+    const trigger = ScrollTrigger.create({
+      trigger: section,
+      start: "top top",
+      end: "bottom bottom",
+      onUpdate: (self) => {
+        if (duration) target = self.progress * (duration - 0.06);
+        // step the HUD stage label across the four movements
+        const i = Math.min(HERO.stages.length - 1, Math.floor(self.progress * HERO.stages.length));
+        if (i !== stageIdx && stageRef.current) {
+          stageIdx = i;
+          stageRef.current.textContent = HERO.stages[i];
+          gsap.fromTo(stageRef.current, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" });
+        }
+        if (barRef.current) barRef.current.style.transform = `scaleY(${self.progress})`;
+      },
+    });
+
+    // seeking while the file still downloads aborts the fetch every frame
+    const tick = () => {
+      if (!duration || video.readyState < 2) return;
+      current += (target - current) * 0.14;
+      if (Math.abs(video.currentTime - current) > 0.005) video.currentTime = current;
+    };
+    gsap.ticker.add(tick);
+    // mobile browsers won't decode a video that has never played
+    const releaseVideo = unlockVideo(video);
+
+    const ctx = gsap.context(() => {
+      // opening headline — char reveal with blur
+      const split = new SplitText(titleRef.current, { type: "chars, words" });
+      const intro = gsap.timeline({ delay: 0.35 });
+      intro
+        .fromTo(
+          split.chars,
+          { opacity: 0, yPercent: 60, filter: "blur(10px)" },
+          { opacity: 1, yPercent: 0, filter: "blur(0px)", stagger: 0.03, duration: 1.1, ease: "power3.out" }
+        )
+        .fromTo("[data-hero-underline]", { scaleX: 0 }, { scaleX: 1, duration: 1.1, ease: "power2.inOut" }, "-=0.7")
+        .fromTo("[data-hero-fade]", { opacity: 0, y: 22 }, { opacity: 1, y: 0, stagger: 0.12, duration: 0.8, ease: "power3.out" }, "-=0.8");
+
+      // scrub choreography — head out, beats mask through, reveal in
+      const scrub = gsap.timeline({
+        scrollTrigger: { trigger: section, start: "top top", end: "bottom bottom", scrub: true },
+      });
+      scrub.to("[data-hero-head]", { opacity: 0, y: -40, duration: 0.06 }, 0.05);
+      scrub.to("[data-cue]", { opacity: 0, duration: 0.04 }, 0.04);
+
+      HERO.beats.forEach((b, i) => {
+        const lines = gsap.utils.toArray<HTMLElement>(`[data-beat="${i}"] [data-line]`);
+        scrub
+          .fromTo(lines, { yPercent: 120 }, { yPercent: 0, stagger: 0.02, duration: 0.05 }, b.at[0])
+          .to(lines, { yPercent: -120, stagger: 0.02, duration: 0.05 }, b.at[1]);
+      });
+
+      const reveal = gsap.utils.toArray<HTMLElement>("[data-reveal] [data-line]");
+      scrub.fromTo(reveal, { yPercent: 120 }, { yPercent: 0, stagger: 0.03, duration: 0.06 }, 0.86);
+      scrub.fromTo("[data-reveal-sub]", { opacity: 0 }, { opacity: 1, duration: 0.05 }, 0.92);
+      scrub.to("[data-hud]", { opacity: 0, duration: 0.04 }, 0.95);
+    }, section);
+
+    return () => {
+      gsap.ticker.remove(tick);
+      releaseVideo();
+      video.removeEventListener("loadedmetadata", onMeta);
+      video.removeEventListener("canplay", onCanPlay);
+      trigger.kill();
+      ctx.revert();
+    };
+  }, []);
+
+  const titleNodes = HERO.title.map((line, i) => {
+    const parts = line.split(new RegExp(`(${HERO.italic})`, "i"));
+    return (
+      <span key={i} className="block">
+        {parts.map((p, j) =>
+          p.toLowerCase() === HERO.italic.toLowerCase() ? (
+            <span key={j} className="italic text-clay-soft">{p}</span>
+          ) : (
+            <span key={j}>{p}</span>
+          )
+        )}
+      </span>
+    );
+  });
+
+  return (
+    <section ref={sectionRef} id="top" className="relative h-[440vh]">
+      <div className="sticky top-0 h-screen overflow-hidden bg-espresso">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="https://smartduke.studio/demo/demeure/img/poster.jpg" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
+        <video
+          ref={videoRef}
+          src="https://smartduke.studio/demo/demeure/room.mp4"
+          muted
+          playsInline
+          preload="auto"
+          aria-label="An empty luxury apartment being composed into a fully furnished home — light, structure, furniture and evening"
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}
+        />
+        {/* scrim — light-touch: darken the top (nav) and bottom (cue) edges
+            only, and let the room stay bright through the middle. The radial
+            pool + text-shadows carry legibility for the centre type. */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-espresso/60 via-transparent to-espresso/65" />
+
+        {/* opening */}
+        <div data-hero-head className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute left-1/2 top-1/2 h-[70vh] w-[min(90vw,860px)] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(ellipse_at_center,rgba(20,17,13,0.8),rgba(20,17,13,0.42)_45%,transparent_72%)]"
+          />
+          <div data-hero-fade className="relative mb-7 flex items-center gap-5">
+            <span className="h-px w-12 bg-clay/60" />
+            <p className="whitespace-nowrap text-[11px] uppercase tracking-[0.55em] text-clay-soft">
+              {HERO.eyebrow}
+            </p>
+            <span className="h-px w-12 bg-clay/60" />
+          </div>
+          <h1 ref={titleRef} className="font-demeure text-[clamp(2.6rem,7vw,6rem)] font-light leading-[1.02] text-plaster [text-shadow:0_2px_40px_rgba(20,17,13,0.85)]">
+            {titleNodes}
+          </h1>
+          <span data-hero-underline className="mt-6 block h-px w-40 origin-center scale-x-0 bg-clay/70" />
+          <p data-hero-fade className="mt-7 max-w-md text-sm font-light leading-relaxed text-plaster/85 [text-shadow:0_1px_18px_rgba(20,17,13,0.9)]">
+            {HERO.sub}
+          </p>
+        </div>
+
+        {/* the beats mask through as the room fills */}
+        {HERO.beats.map((b, i) => (
+          <div key={i} data-beat={i} className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center">
+            <h2 className="font-demeure text-[clamp(1.8rem,4.6vw,3.6rem)] font-light leading-[1.12] text-plaster">
+              {b.lines.map((l, j) => (
+                <span key={j} className="block overflow-hidden">
+                  <span data-line className="inline-block [text-shadow:0_2px_30px_rgba(20,17,13,0.9)]">
+                    {l}
+                  </span>
+                </span>
+              ))}
+            </h2>
+          </div>
+        ))}
+
+        {/* the reveal */}
+        <div data-reveal className="pointer-events-none absolute inset-x-0 bottom-[12%] z-10 text-center">
+          <span className="block overflow-hidden">
+            <span data-line className="inline-block font-demeure text-[clamp(2.2rem,7.5vw,6.2rem)] font-light [text-shadow:0_2px_40px_rgba(20,17,13,0.9)] text-plaster">
+              {HERO.reveal}
+            </span>
+          </span>
+          <p data-reveal-sub className="mt-4 text-[11px] uppercase tracking-[0.45em] text-clay-soft opacity-0">
+            {HERO.revealSub}
+          </p>
+        </div>
+
+        {/* HUD: stage label + progress hairline */}
+        <div data-hud className="absolute right-6 top-1/2 z-10 hidden -translate-y-1/2 flex-col items-end gap-3 md:flex [text-shadow:0_1px_16px_rgba(20,17,13,0.9)]">
+          <span className="text-[9px] uppercase tracking-[0.4em] text-plaster/60">Now composing</span>
+          <span ref={stageRef} className="font-demeure text-3xl font-light tracking-[0.15em] text-plaster">
+            {HERO.stages[0]}
+          </span>
+          <div className="mt-2 h-32 w-px bg-plaster/25">
+            <span ref={barRef} className="block h-full w-full origin-top scale-y-0 bg-clay" />
+          </div>
+        </div>
+
+        {/* scroll cue */}
+        <div data-cue data-hero-fade className="absolute bottom-9 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-3 [text-shadow:0_1px_16px_rgba(20,17,13,0.9)]">
+          <span className="text-[10px] uppercase tracking-[0.5em] text-plaster/70">{HERO.cue}</span>
+          <span className="relative h-12 w-px overflow-hidden bg-plaster/15">
+            <span className="absolute inset-x-0 top-0 h-4 animate-[cue_1.8s_ease-in-out_infinite] bg-clay" />
+          </span>
+        </div>
+      </div>
+    </section>
+  );
+}
+````
+
+### `src/components/demeure/motion.tsx`
+
+````tsx
+"use client";
+
+import { useEffect } from "react";
+import Lenis from "lenis";
+import "lenis/dist/lenis.css";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
+
+declare global {
+  interface Window {
+    __lenis?: Lenis;
+  }
+}
+
+export function MotionProvider({ children }: { children: React.ReactNode }) {
+  useEffect(() => {
+    // scroll-driven pages restart at the top; a restored deep scroll
+    // position fights Lenis on boot and the page drifts on its own
+    history.scrollRestoration = "manual";
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+
+    const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.95, anchors: true });
+    window.__lenis = lenis;
+    lenis.on("scroll", ScrollTrigger.update);
+
+    const raf = (time: number) => lenis.raf(time * 1000);
+    gsap.ticker.add(raf);
+    gsap.ticker.lagSmoothing(0);
+
+    return () => {
+      gsap.ticker.remove(raf);
+      lenis.destroy();
+      delete window.__lenis;
+    };
+  }, []);
+
+  return <>{children}</>;
+}
+````
+
+### `src/components/demeure/preloader.tsx`
+
+````tsx
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { BRAND } from "@/config";
+
+/**
+ * The overture. A warm-dark curtain with the studio wordmark and a soft
+ * rule drawing open, then it lifts to reveal the empty room. Ceremony
+ * before the space — the pause before a door opens onto a finished home.
+ */
+export function Preloader() {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [gone, setGone] = useState(false);
+
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const root = rootRef.current!;
+    if (reduced) {
+      setGone(true);
+      return;
+    }
+    document.body.style.overflow = "hidden";
+    window.__lenis?.stop();
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        document.body.style.overflow = "";
+        window.__lenis?.start();
+        setGone(true);
+      },
+    });
+    tl.to({}, { duration: 0.2 })
+      .fromTo("[data-pl-mark]", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 1, ease: "power3.out" })
+      .fromTo("[data-pl-rule]", { scaleX: 0 }, { scaleX: 1, duration: 1.5, ease: "power2.inOut" }, "-=0.75")
+      .fromTo("[data-pl-sub]", { opacity: 0 }, { opacity: 1, duration: 0.8 }, "-=1")
+      .to("[data-pl-inner]", { opacity: 0, y: -20, duration: 0.55, ease: "power2.in" }, "+=0.35")
+      .to(root, { yPercent: -100, duration: 0.95, ease: "power4.inOut" }, "-=0.1");
+
+    return () => {
+      tl.kill();
+      document.body.style.overflow = "";
+    };
+  }, []);
+
+  if (gone) return null;
+
+  return (
+    <div ref={rootRef} className="fixed inset-0 z-[100] flex items-center justify-center bg-espresso">
+      <div data-pl-inner className="flex flex-col items-center px-8 text-center">
+        <p data-pl-mark className="font-demeure text-3xl font-light tracking-[0.55em] text-plaster md:text-4xl">
+          {BRAND.mark}
+        </p>
+        <span data-pl-rule className="mt-6 block h-px w-44 origin-left bg-clay/60" />
+        <p data-pl-sub className="mt-6 text-[10px] uppercase tracking-[0.45em] text-stone">
+          {BRAND.discipline} · {BRAND.city}
+        </p>
+      </div>
+    </div>
+  );
+}
+````
+
+### `src/components/demeure/sections.tsx`
+
+````tsx
+"use client";
+
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
+import { Frame } from "./frame";
+import { BRAND, NAV, MANIFESTO, APPROACH, WORK, MATERIALS, STATS, CLOSE } from "@/config";
+
+gsap.registerPlugin(ScrollTrigger, SplitText);
+
+/* ── Nav ─────────────────────────────────────────────────────────── */
+export function Nav() {
+  return (
+    <header className="fixed inset-x-0 top-0 z-50 mix-blend-difference">
+      <nav className="mx-auto flex max-w-[1400px] items-center justify-between px-6 py-6 md:px-10">
+        <a href="#top" className="font-demeure text-lg font-light tracking-[0.4em] text-plaster">
+          {BRAND.mark}
+        </a>
+        <div className="hidden items-center gap-9 md:flex">
+          {NAV.map(([label, id]) => (
+            <a key={id} href={`#${id}`} className="text-[11px] uppercase tracking-[0.3em] text-plaster/80 transition-colors hover:text-plaster">
+              {label}
+            </a>
+          ))}
+        </div>
+        <a href={`#${"studio"}`} className="text-[11px] uppercase tracking-[0.3em] text-plaster">
+          {BRAND.city}
+        </a>
+      </nav>
+    </header>
+  );
+}
+
+/* ── Manifesto — words fill from stone to ink as they pass centre ── */
+export function Manifesto() {
+  const ref = useRef<HTMLElement>(null);
+  const bodyRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      const split = new SplitText(bodyRef.current, { type: "words" });
+      gsap.set(split.words, { color: "rgba(138,129,117,0.35)" });
+      gsap.to(split.words, {
+        color: "#1a1611",
+        stagger: 0.4,
+        ease: "none",
+        scrollTrigger: { trigger: ref.current, start: "top 72%", end: "bottom 62%", scrub: true },
+      });
+      gsap.from("[data-mani-eyebrow]", {
+        opacity: 0, y: 20, duration: 0.8, ease: "power3.out",
+        scrollTrigger: { trigger: ref.current, start: "top 80%" },
+      });
+    }, ref);
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section ref={ref} className="bg-plaster px-6 py-[22vh] md:px-10">
+      <div className="mx-auto max-w-4xl">
+        <p data-mani-eyebrow className="mb-10 flex items-center gap-4 text-[11px] uppercase tracking-[0.4em] text-clay">
+          <span className="h-px w-10 bg-clay/50" /> {MANIFESTO.eyebrow}
+        </p>
+        <p ref={bodyRef} className="font-demeure text-[clamp(1.7rem,3.6vw,3rem)] font-light leading-[1.28]">
+          {MANIFESTO.body}
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/* ── Approach — a sticky title beside four numbered movements ─────── */
+export function Approach() {
+  const ref = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.utils.toArray<HTMLElement>("[data-step]").forEach((step) => {
+        gsap.from(step, {
+          opacity: 0, y: 40, duration: 0.9, ease: "power3.out",
+          scrollTrigger: { trigger: step, start: "top 82%" },
+        });
+        const rule = step.querySelector<HTMLElement>("[data-step-rule]");
+        if (rule) {
+          gsap.fromTo(rule, { scaleX: 0 }, {
+            scaleX: 1, duration: 1.1, ease: "power2.inOut",
+            scrollTrigger: { trigger: step, start: "top 82%" },
+          });
+        }
+      });
+      const t = gsap.utils.toArray<HTMLElement>("[data-approach-title] [data-line]");
+      gsap.from(t, {
+        yPercent: 120, duration: 0.9, stagger: 0.08, ease: "power4.out",
+        scrollTrigger: { trigger: ref.current, start: "top 70%" },
+      });
+    }, ref);
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section ref={ref} id="approach" className="bg-plaster-deep px-6 py-[16vh] md:px-10">
+      <div className="mx-auto grid max-w-[1400px] gap-16 md:grid-cols-[0.85fr_1.15fr]">
+        <div className="md:sticky md:top-[28vh] md:self-start">
+          <p className="mb-7 flex items-center gap-4 text-[11px] uppercase tracking-[0.4em] text-clay">
+            <span className="h-px w-10 bg-clay/50" /> {APPROACH.eyebrow}
+          </p>
+          <h2 data-approach-title className="font-demeure text-[clamp(2.2rem,5vw,4rem)] font-light leading-[1.04]">
+            {APPROACH.title.map((l, i) => (
+              <span key={i} className="block overflow-hidden">
+                <span data-line className="inline-block">{l}</span>
+              </span>
+            ))}
+          </h2>
+        </div>
+        <div className="flex flex-col">
+          {APPROACH.steps.map((s) => (
+            <div key={s.n} data-step className="border-t border-ink/12 py-9">
+              <div className="flex items-baseline gap-6">
+                <span className="font-demeure text-sm font-light text-clay">{s.n}</span>
+                <div className="flex-1">
+                  <h3 className="font-demeure text-2xl font-light md:text-3xl">{s.name}</h3>
+                  <span data-step-rule className="mt-4 block h-px w-full origin-left bg-ink/15" />
+                  <p className="mt-5 max-w-lg text-sm font-light leading-relaxed text-stone">{s.copy}</p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── Work — animated media: clip reveal + a curtain wipe + constant
+      in-frame parallax so the photographs never sit still ──────────── */
+function WorkMedia({
+  src,
+  label,
+  aspect,
+  parallax = 12,
+}: {
+  src?: string;
+  label?: string;
+  aspect: string;
+  parallax?: number;
+}) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const wrap = wrapRef.current!;
+    const img = wrap.querySelector<HTMLElement>("[data-pimg]")!;
+    const curtain = wrap.querySelector<HTMLElement>("[data-curtain]")!;
+    const ctx = gsap.context(() => {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      // the reveal: a clay curtain wipes up off the frame
+      const tl = gsap.timeline({ scrollTrigger: { trigger: wrap, start: "top 86%" } });
+      tl.fromTo(wrap, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 1.1, ease: "power3.inOut" })
+        .fromTo(curtain, { yPercent: 0 }, { yPercent: -101, duration: 1.1, ease: "power3.inOut" }, 0)
+        .fromTo(img, { scale: 1.28 }, { scale: 1.12, duration: 1.4, ease: "power3.out" }, 0.15);
+      // constant life: the photo drifts vertically within its frame as
+      // the card travels through the viewport
+      if (!reduced) {
+        gsap.fromTo(
+          img,
+          { yPercent: -parallax },
+          {
+            yPercent: parallax,
+            ease: "none",
+            scrollTrigger: { trigger: wrap, start: "top bottom", end: "bottom top", scrub: true },
+          }
+        );
+      }
+    }, wrap);
+    return () => ctx.revert();
+  }, [parallax]);
+
+  return (
+    <div ref={wrapRef} className={`relative overflow-hidden ${aspect}`}>
+      {/* over-tall inner so it can parallax without exposing an edge */}
+      <div data-pimg className="absolute -top-[12%] left-0 h-[124%] w-full will-change-transform">
+        <Frame
+          src={src}
+          label={label}
+          className="h-full w-full"
+          imgClassName="transition-transform duration-[900ms] ease-out group-hover:scale-[1.06]"
+        />
+      </div>
+      {/* the wipe curtain */}
+      <div data-curtain aria-hidden className="pointer-events-none absolute inset-0 z-10 bg-clay" />
+      {/* hover tint */}
+      <div className="pointer-events-none absolute inset-0 z-10 bg-espresso/0 transition-colors duration-500 group-hover:bg-espresso/15" />
+    </div>
+  );
+}
+
+export function Work() {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      const t = gsap.utils.toArray<HTMLElement>("[data-work-title] [data-line]");
+      gsap.from(t, {
+        yPercent: 120, duration: 0.9, stagger: 0.08, ease: "power4.out",
+        scrollTrigger: { trigger: ref.current, start: "top 72%" },
+      });
+      // captions rise as each grid card settles
+      gsap.utils.toArray<HTMLElement>("[data-work-cap]").forEach((cap) => {
+        gsap.from(cap, {
+          opacity: 0, y: 18, duration: 0.7, ease: "power3.out",
+          scrollTrigger: { trigger: cap, start: "top 92%" },
+        });
+      });
+    }, ref);
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section ref={ref} id="work" className="bg-plaster px-6 py-[16vh] md:px-10">
+      <div className="mx-auto max-w-[1400px]">
+        <div className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div>
+            <p className="mb-6 flex items-center gap-4 text-[11px] uppercase tracking-[0.4em] text-clay">
+              <span className="h-px w-10 bg-clay/50" /> {WORK.eyebrow}
+            </p>
+            <h2 data-work-title className="font-demeure text-[clamp(2.2rem,5vw,4rem)] font-light leading-[1.04]">
+              {WORK.title.map((l, i) => (
+                <span key={i} className="block overflow-hidden">
+                  <span data-line className="inline-block">{l}</span>
+                </span>
+              ))}
+            </h2>
+          </div>
+        </div>
+
+        {/* lead project */}
+        <div className="group relative mb-6">
+          <WorkMedia src={WORK.lead.img} label={WORK.lead.name} aspect="aspect-[16/9] w-full" parallax={9} />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-2/3 bg-gradient-to-t from-espresso/85 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 z-20 flex flex-wrap items-end justify-between gap-4 p-7 md:p-9">
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.4em] text-clay-soft">{WORK.lead.tag}</p>
+              <h3 className="mt-2 font-demeure text-3xl font-light text-plaster md:text-4xl">{WORK.lead.name}</h3>
+            </div>
+            <p className="flex items-center gap-3 text-[11px] uppercase tracking-[0.3em] text-plaster/70">
+              {WORK.lead.place} · {WORK.lead.year} · {WORK.lead.area}
+              <span className="inline-block translate-x-0 text-clay-soft transition-transform duration-500 group-hover:translate-x-2" aria-hidden>→</span>
+            </p>
+          </div>
+        </div>
+
+        {/* grid */}
+        <div className="grid gap-6 md:grid-cols-3">
+          {WORK.grid.map((p) => (
+            <div key={p.name} className="group">
+              <WorkMedia src={p.img} label={p.name} aspect="aspect-[4/5] w-full" parallax={14} />
+              <div data-work-cap className="mt-4 flex items-baseline justify-between">
+                <h3 className="font-demeure text-xl font-light">
+                  {p.name}
+                  <span className="ml-2 inline-block text-clay opacity-0 transition-all duration-500 group-hover:translate-x-1 group-hover:opacity-100" aria-hidden>→</span>
+                </h3>
+                <span className="text-[10px] uppercase tracking-[0.25em] text-stone">{p.year}</span>
+              </div>
+              <p data-work-cap className="mt-1 text-[11px] uppercase tracking-[0.25em] text-stone">{p.place} · {p.area}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── Materials — a pinned horizontal palette you walk through ─────── */
+export function Materials() {
+  const ref = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const section = ref.current!;
+    const track = trackRef.current!;
+    const ctx = gsap.context(() => {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduced) return;
+      const scrollLen = () => track.scrollWidth - window.innerWidth;
+      gsap.to(track, {
+        x: () => -scrollLen(),
+        ease: "none",
+        scrollTrigger: {
+          trigger: section,
+          start: "top top",
+          end: () => `+=${scrollLen()}`,
+          scrub: 0.6,
+          pin: true,
+          invalidateOnRefresh: true,
+        },
+      });
+    }, ref);
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section ref={ref} id="materials" className="relative overflow-hidden bg-espresso text-plaster">
+      <div ref={trackRef} className="flex h-screen items-center gap-6 px-6 will-change-transform md:gap-8 md:px-10">
+        {/* intro panel */}
+        <div className="flex h-full w-[86vw] shrink-0 flex-col justify-center md:w-[38vw]">
+          <p className="mb-7 flex items-center gap-4 text-[11px] uppercase tracking-[0.4em] text-clay-soft">
+            <span className="h-px w-10 bg-clay/50" /> {MATERIALS.eyebrow}
+          </p>
+          <h2 className="font-demeure text-[clamp(2.4rem,5vw,4.2rem)] font-light leading-[1.04]">
+            {MATERIALS.title.map((l, i) => (
+              <span key={i} className="block">{l}</span>
+            ))}
+          </h2>
+          <p className="mt-7 max-w-xs text-sm font-light leading-relaxed text-plaster/60">
+            Six surfaces, chosen to age well and read warm at every hour. Scroll to walk the palette.
+          </p>
+        </div>
+        {/* material panels */}
+        {MATERIALS.items.map((m, i) => (
+          <figure key={m.name} className="relative h-[68vh] w-[74vw] shrink-0 overflow-hidden md:w-[30vw]">
+            <Frame src={m.img} label={m.name} tone={m.tone} className="h-full w-full" />
+            <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-espresso/85 to-transparent p-6">
+              <div>
+                <h3 className="font-demeure text-2xl font-light text-plaster">{m.name}</h3>
+                <p className="mt-1 text-[11px] uppercase tracking-[0.3em] text-plaster/60">{m.note}</p>
+              </div>
+              <span className="font-demeure text-sm font-light text-clay-soft">0{i + 1}</span>
+            </figcaption>
+          </figure>
+        ))}
+        <div className="w-6 shrink-0 md:w-10" aria-hidden />
+      </div>
+    </section>
+  );
+}
+
+/* ── Stats — numerals count up as they enter ─────────────────────── */
+export function Stats() {
+  const ref = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.utils.toArray<HTMLElement>("[data-stat-value]").forEach((el) => {
+        const end = Number(el.dataset.statValue || "0");
+        const obj = { v: 0 };
+        gsap.to(obj, {
+          v: end, duration: 1.8, ease: "power2.out",
+          scrollTrigger: { trigger: el, start: "top 85%" },
+          onUpdate: () => { el.firstChild!.textContent = String(Math.round(obj.v)); },
+        });
+      });
+      gsap.from("[data-stat]", {
+        opacity: 0, y: 30, duration: 0.9, stagger: 0.12, ease: "power3.out",
+        scrollTrigger: { trigger: ref.current, start: "top 78%" },
+      });
+    }, ref);
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section ref={ref} id="studio" className="bg-plaster px-6 py-[16vh] md:px-10">
+      <div className="mx-auto max-w-[1400px]">
+        <p className="mb-14 flex items-center gap-4 text-[11px] uppercase tracking-[0.4em] text-clay">
+          <span className="h-px w-10 bg-clay/50" /> {STATS.eyebrow}
+        </p>
+        <div className="grid gap-y-14 border-t border-ink/12 pt-14 sm:grid-cols-2 lg:grid-cols-4">
+          {STATS.items.map((s) => (
+            <div key={s.label} data-stat className="flex flex-col">
+              <span className="font-demeure text-[clamp(3rem,7vw,5.5rem)] font-light leading-none">
+                <span data-stat-value={s.value}>0</span>
+                <span className="text-clay">{s.suffix}</span>
+              </span>
+              <span className="mt-4 max-w-[12rem] text-[11px] uppercase tracking-[0.3em] text-stone">{s.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── Close — a finished room parallaxes behind the invitation ─────── */
+export function Close() {
+  const ref = useRef<HTMLElement>(null);
+  const imgRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const section = ref.current!;
+    const ctx = gsap.context(() => {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      // parallax: the (over-tall) image drifts up + eases out its zoom as
+      // the section scrolls through — a slow, cinematic settle
+      if (!reduced) {
+        gsap.fromTo(
+          imgRef.current,
+          { yPercent: -12, scale: 1.18 },
+          {
+            yPercent: 12, scale: 1.06, ease: "none",
+            scrollTrigger: { trigger: section, start: "top bottom", end: "bottom top", scrub: true },
+          }
+        );
+      }
+      const t = gsap.utils.toArray<HTMLElement>("[data-close-title] [data-line]");
+      gsap.from(t, {
+        yPercent: 120, duration: 1, stagger: 0.1, ease: "power4.out",
+        scrollTrigger: { trigger: section, start: "top 68%" },
+      });
+      gsap.from("[data-close-fade]", {
+        opacity: 0, y: 24, duration: 0.9, stagger: 0.12, ease: "power3.out",
+        scrollTrigger: { trigger: section, start: "top 62%" },
+      });
+    }, section);
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section ref={ref} className="relative flex h-screen items-center justify-center overflow-hidden bg-espresso text-plaster">
+      {/* parallax still — over-tall so it can drift without exposing an edge */}
+      <div ref={imgRef} className="absolute inset-x-0 -top-[15%] h-[130%] will-change-transform">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={CLOSE.img} alt="" aria-hidden className="h-full w-full object-cover" />
+      </div>
+      <div className="absolute inset-0 bg-gradient-to-t from-espresso/85 via-espresso/55 to-espresso/70" />
+      <div className="relative z-10 px-6 text-center">
+        <p data-close-fade className="mb-8 flex items-center justify-center gap-4 text-[11px] uppercase tracking-[0.45em] text-clay-soft">
+          <span className="h-px w-10 bg-clay/50" /> {CLOSE.eyebrow} <span className="h-px w-10 bg-clay/50" />
+        </p>
+        <h2 data-close-title className="font-demeure text-[clamp(2.6rem,8vw,6.5rem)] font-light leading-[1.02]">
+          {CLOSE.title.map((l, i) => (
+            <span key={i} className="block overflow-hidden">
+              <span data-line className="inline-block">{l}</span>
+            </span>
+          ))}
+        </h2>
+        <p data-close-fade className="mx-auto mt-7 max-w-md text-sm font-light leading-relaxed text-plaster/70">
+          {CLOSE.copy}
+        </p>
+        <a
+          data-close-fade
+          href={`mailto:${CLOSE.contact}`}
+          className="mt-10 inline-flex items-center gap-3 border border-plaster/25 px-9 py-4 text-[11px] uppercase tracking-[0.35em] text-plaster transition-colors hover:border-clay hover:bg-clay hover:text-espresso"
+        >
+          {CLOSE.cta}
+          <span aria-hidden>→</span>
+        </a>
+      </div>
+    </section>
+  );
+}
+
+/* ── Footer ──────────────────────────────────────────────────────── */
+export function Footer() {
+  return (
+    <footer className="bg-plaster px-6 py-16 md:px-10">
+      <div className="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-6 border-t border-ink/12 pt-10 md:flex-row">
+        <a href="#top" className="font-demeure text-lg font-light tracking-[0.4em]">{BRAND.mark}</a>
+        <p className="text-[11px] uppercase tracking-[0.3em] text-stone">{BRAND.email} · {BRAND.city}</p>
+        <p className="text-[10px] uppercase tracking-[0.2em] text-stone/70">{BRAND.footerNote}</p>
+      </div>
+    </footer>
+  );
+}
+````
+
+### `src/config.ts`
+
+````ts
+/**
+ * ╔══════════════════════════════════════════════════════════════════╗
+ * ║  DEMEURE — the only file you need to edit.                        ║
+ * ║  Brand, copy, projects, materials and stats live here.           ║
+ * ║  Drop photographs into /public/img and point the paths at them;  ║
+ * ║  leave a path empty ("") and that slot renders an elegant         ║
+ * ║  placeholder so the layout still reads before your shoot lands.   ║
+ * ║                                                                    ║
+ * ║  The hero film lives at /public/room.mp4. Swap it for your own    ║
+ * ║  single-take "empty → furnished" walkthrough (encode all-intra    ║
+ * ║  — see README — so the scroll-scrub stays frame-perfect).         ║
+ * ╚══════════════════════════════════════════════════════════════════╝
+ */
+
+export const BRAND = {
+  name: "Demeure",
+  /** small-caps wordmark in the nav / preloader */
+  mark: "DEMEURE",
+  discipline: "Interior Architecture",
+  email: "studio@demeure.archi",
+  city: "Milan · Paris",
+  footerNote: "© 2026 Demeure (fictional) · a scroll-scrub interior template",
+};
+
+export const NAV = [
+  ["Approach", "approach"],
+  ["Work", "work"],
+  ["Materials", "materials"],
+  ["Studio", "studio"],
+] as [string, string][];
+
+/**
+ * THE HERO FILM — the empty shell fills as you scroll.
+ * `stages` label the four movements of the build; the stage word swaps
+ * on the HUD as the room composes itself. `beats` mask through over the
+ * film at fixed points of the scroll (each `at:[in,out]` is 0–1 progress).
+ */
+export const HERO = {
+  eyebrow: "Demeure · Interior Architecture",
+  /** the opening headline — the italic word is accented */
+  title: ["An empty room", "is only a", "promise."],
+  italic: "promise",
+  sub: "Scroll, and watch a bare shell become a home — light, then structure, then the quiet life of things chosen well.",
+  cue: "Compose the room",
+  /** HUD label that ticks across the four movements of the build */
+  stages: ["STRUCTURE", "SURFACES", "FURNITURE", "LIFE"],
+  beats: [
+    { at: [0.08, 0.28], lines: ["First, the light —", "and the proportion", "to hold it."] },
+    { at: [0.34, 0.54], lines: ["Then the bones:", "oak, stone, the", "grain of shadow."] },
+    { at: [0.6, 0.78], lines: ["At last, the life —", "the sofa, the books,", "the evening."] },
+  ],
+  reveal: "A home, composed.",
+  revealSub: "Penthouse — 320 m² · composed in a single take",
+};
+
+/** THE MANIFESTO — fills word by word as it scrolls through centre. */
+export const MANIFESTO = {
+  eyebrow: "The idea",
+  body: "A room is not a container. It is a mood you can walk into — proportion, light, and the quiet confidence of a few things chosen well. We design the emptiness first, then everything the emptiness deserves.",
+};
+
+/** THE APPROACH — four movements, revealed as numbered acts. */
+export const APPROACH = {
+  eyebrow: "The method",
+  title: ["We compose", "in four", "movements."],
+  steps: [
+    { n: "01", name: "Listen", copy: "Before a single line, we learn how you live — the light you wake to, the friends you host, the way you want a room to make you feel." },
+    { n: "02", name: "Draw", copy: "Plans, proportion, flow. We resolve the architecture — walls, ceilings, thresholds — so the space is right before it is beautiful." },
+    { n: "03", name: "Material", copy: "Oak, stone, plaster, brass. We choose a palette you can touch, and detail every joint so the surfaces age into the room." },
+    { n: "04", name: "Light", copy: "Layered, warm, dimmable to the hour. Light is the last material we lay — the one that turns a finished room into a lived-in one." },
+  ],
+};
+
+/**
+ * THE WORK — a lead project plus a grid. Each `img` is a /img/… path;
+ * empty renders a labelled placeholder. Ships seeded with stills from
+ * the hero film — swap in your own photography.
+ */
+export const WORK = {
+  eyebrow: "Selected work",
+  title: ["Rooms we've", "brought to life."],
+  lead: {
+    img: "https://smartduke.studio/demo/demeure/img/project-1.jpg",
+    name: "Skyline Penthouse",
+    place: "Milan, IT",
+    year: "2026",
+    area: "320 m²",
+    tag: "Full interior architecture",
+  },
+  grid: [
+    { img: "https://smartduke.studio/demo/demeure/img/project-2.jpg", name: "The Reading Salon", place: "Paris, FR", year: "2025", area: "180 m²" },
+    { img: "https://smartduke.studio/demo/demeure/img/project-3.jpg", name: "Garden Apartment", place: "Como, IT", year: "2025", area: "210 m²" },
+    { img: "https://smartduke.studio/demo/demeure/img/project-4.jpg", name: "Dusk Residence", place: "Geneva, CH", year: "2024", area: "260 m²" },
+  ],
+};
+
+/**
+ * THE MATERIALS — the palette. `img` optional (empty = tonal swatch).
+ * Pinned horizontal strip; walk the palette as you scroll.
+ */
+export const MATERIALS = {
+  eyebrow: "The palette",
+  title: ["A house you", "can touch."],
+  items: [
+    { name: "European Oak", note: "Rift-sawn · oiled", img: "", tone: "#a67c4f" },
+    { name: "Calacatta Marble", note: "Book-matched", img: "", tone: "#e7e2d8" },
+    { name: "Travertine", note: "Roman · honed", img: "", tone: "#cdbfa6" },
+    { name: "Brushed Brass", note: "Unlacquered", img: "", tone: "#b08d57" },
+    { name: "Belgian Linen", note: "Natural weave", img: "", tone: "#c9c0ae" },
+    { name: "Smoked Glass", note: "Bronze tint", img: "", tone: "#5b5147" },
+  ],
+};
+
+/** THE NUMBERS — count up as they enter. */
+export const STATS = {
+  eyebrow: "The studio",
+  items: [
+    { value: 24, suffix: "", label: "Residences composed" },
+    { value: 12, suffix: "", label: "Years in practice" },
+    { value: 41, suffix: "k m²", label: "Space brought to life" },
+    { value: 9, suffix: "", label: "Design awards" },
+  ],
+};
+
+/**
+ * THE CLOSE — a final furnished frame behind the invitation.
+ * `img` is a still that parallaxes + slowly drifts as you scroll past.
+ */
+export const CLOSE = {
+  eyebrow: "Begin",
+  title: ["Let's compose", "yours."],
+  copy: "Tell us how you want to live. We'll design the rooms that make it feel inevitable.",
+  cta: "Start a project",
+  contact: "studio@demeure.archi",
+  img: "https://smartduke.studio/demo/demeure/img/project-1.jpg", // the finished, warm-lit room
+};
+````
+
+## 4. Check it
+
+- It looks and moves exactly like the demo at https://smartduke.studio/demo/demeure (its opening section).
+- No errors in the browser console, and no picture or film fails to load.
+- It works on a phone too: check it at 390px wide.
